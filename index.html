@@ -1,0 +1,408 @@
+[27.11.2026 14:50] 🥷: <!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Issiq Somsa va Non — Tezkor Dastavka</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #fdf8f5; }
+        .card-shadow { box-shadow: 0 4px 15px rgba(180, 83, 9, 0.08); }
+    </style>
+</head>
+<body class="pb-24">
+
+    <!-- Header -->
+    <header class="bg-amber-700 text-white sticky top-0 z-40 shadow-md">
+        <div class="max-w-md mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <span class="text-2xl">🥟</span>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">Tandir Somsa & Non</h1>
+                    <p class="text-xs text-amber-200">Issiqina yetkazib beramiz!</p>
+                </div>
+            </div>
+            <button onclick="openCart()" class="relative bg-amber-800 hover:bg-amber-900 px-3 py-2 rounded-xl flex items-center space-x-2 transition">
+                <i class="fa-solid fa-basket-shopping"></i>
+                <span id="header-total" class="font-semibold text-sm">0 so'm</span>
+                <span id="cart-badge" class="hidden absolute -top-2 -right-2 bg-red-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-md mx-auto px-4 pt-4">
+        
+        <!-- Kategoriya tanlash -->
+        <div class="flex space-x-2 mb-4">
+            <button onclick="filterCategory('all')" id="btn-all" class="cat-btn flex-1 py-2 rounded-xl font-semibold text-sm bg-amber-600 text-white shadow">Barchasi</button>
+            <button onclick="filterCategory('somsa')" id="btn-somsa" class="cat-btn flex-1 py-2 rounded-xl font-semibold text-sm bg-white text-amber-900 border border-amber-200">🥟 Somsalar</button>
+            <button onclick="filterCategory('non')" id="btn-non" class="cat-btn flex-1 py-2 rounded-xl font-semibold text-sm bg-white text-amber-900 border border-amber-200">🫓 Nonlar</button>
+        </div>
+
+        <!-- Mahsulotlar ro'yxati -->
+        <div id="products-grid" class="grid grid-cols-1 gap-3">
+            <!-- JS orqali to'ldiriladi -->
+        </div>
+
+    </main>
+
+    <!-- Pastki suzuvchi Savat tugmasi -->
+    <div id="bottom-bar" class="hidden fixed bottom-4 left-0 right-0 px-4 z-30">
+        <div class="max-w-md mx-auto">
+            <button onclick="openCart()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-3.5 px-5 rounded-2xl shadow-lg flex justify-between items-center transition">
+                <span class="flex items-center space-x-2">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span id="bottom-count">0 ta mahsulot</span>
+                </span>
+                <span id="bottom-price">0 so'm →</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Buyurtma va To'lov Modali -->
+    <div id="checkout-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl max-h-[92vh] overflow-y-auto p-5">
+            
+            <div class="flex justify-between items-center border-b pb-3 mb-4">
+                <h2 class="text-xl font-bold text-gray-800">Buyurtmani rasmiylashtirish</h2>
+                <button onclick="closeCart()" class="text-gray-400 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+
+            <!-- Tanlangan mahsulotlar -->
+            <div id="cart-items" class="space-y-2 mb-4 max-h-40 overflow-y-auto pr-1"></div>
+[27.11.2026 14:50] 🥷: <!-- Jami summa -->
+            <div class="bg-amber-50 p-3 rounded-xl flex justify-between items-center mb-4 border border-amber-200">
+                <span class="text-gray-700 font-medium">Jami to'lov:</span>
+                <span id="modal-total" class="text-lg font-bold text-amber-800">0 so'm</span>
+            </div>
+
+            <!-- Mijoz ismi va telefoni -->
+            <div class="space-y-3 mb-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Ismingiz</label>
+                    <input type="text" id="cust-name" placeholder="Masalan: Sardor" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 uppercase mb-1">Telefon raqamingiz</label>
+                    <input type="tel" id="cust-phone" placeholder="+998 90 123 45 67" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-amber-600">
+                </div>
+            </div>
+
+            <!-- Lokatsiya turi -->
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-gray-600 uppercase mb-2">Yetkazib berish manzili (Lokatsiya)</label>
+                <div class="grid grid-cols-2 gap-2 mb-2">
+                    <button type="button" onclick="setLocationType('live')" id="loc-live-btn" class="py-2 px-3 rounded-xl text-xs font-bold border-2 border-amber-600 bg-amber-50 text-amber-800 flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-location-crosshairs"></i> Jonli (GPS)
+                    </button>
+                    <button type="button" onclick="setLocationType('manual')" id="loc-manual-btn" class="py-2 px-3 rounded-xl text-xs font-bold border border-gray-300 bg-white text-gray-600 flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-map-pin"></i> Oddiy manzil
+                    </button>
+                </div>
+
+                <!-- Jonli lokatsiya bloki -->
+                <div id="live-loc-box" class="bg-blue-50 border border-blue-200 p-3 rounded-xl">
+                    <button type="button" onclick="getLiveLocation()" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2.5 rounded-lg flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-satellite-dish"></i> Mening joylashuvimni aniqlash
+                    </button>
+                    <p id="gps-status" class="text-xs text-blue-800 mt-2 text-center">Tugmani bosib GPS lokatsiyani ulang</p>
+                </div>
+
+                <!-- Oddiy lokatsiya bloki -->
+                <div id="manual-loc-box" class="hidden">
+                    <textarea id="manual-address" rows="2" placeholder="Mahalla, ko'cha nomi, uy raqami va mo'ljalni yozing..." class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-600"></textarea>
+                </div>
+            </div>
+
+            <!-- To'lov turi -->
+            <div class="mb-5">
+                <label class="block text-xs font-bold text-gray-600 uppercase mb-2">To'lov usuli</label>
+                <div class="grid grid-cols-2 gap-2 mb-2">
+                    <button type="button" onclick="setPayment('cash')" id="pay-cash-btn" class="py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-green-600 bg-green-50 text-green-800 flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-money-bill-wave"></i> Naqd pul
+                    </button>
+                    <button type="button" onclick="setPayment('card')" id="pay-card-btn" class="py-2.5 px-3 rounded-xl text-xs font-bold border border-gray-300 bg-white text-gray-600 flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-credit-card"></i> Karta orqali
+                    </button>
+                </div>
+[27.11.2026 14:50] 🥷: <!-- Karta ma'lumotlari -->
+                <div id="card-info-box" class="hidden bg-gray-100 p-3 rounded-xl border border-gray-300 text-xs">
+                    <p class="text-gray-600 mb-1">Quyidagi kartaga to'lov qiling va chekni Telegramda yuboring:</p>
+                    <div class="flex justify-between items-center bg-white p-2 rounded-lg border">
+                        <span class="font-mono font-bold text-sm text-gray-800" id="card-number">8600 0000 0000 0000</span>
+                        <button type="button" onclick="copyCard()" class="text-amber-700 font-bold hover:underline">Nusxalash</button>
+                    </div>
+                    <p class="text-gray-500 mt-1">Karta egasi: <b>JAVOHIR O.</b></p>
+                </div>
+            </div>
+
+            <!-- Tasdiqlash tugmasi -->
+            <button onclick="submitOrder()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3.5 rounded-xl shadow-lg flex items-center justify-center gap-2 text-base">
+                <i class="fa-brands fa-telegram text-xl"></i> Buyurtmani yuborish
+            </button>
+
+        </div>
+    </div>
+
+    <script>
+        // ================= SOZLAMALAR =================
+        const ADMIN_TELEGRAM = "oxayriddinov3"; // O'zingizning Telegram username'ingizni yozing (@ belgisiz)
+        const DELIVERY_PRICE = 10000; // Dastavka narxi (0 qilsangiz bepul bo'ladi)
+
+        // Faqat Somsa va Non mahsulotlari
+        const products = [
+            { id: 1, name: "Go'shtli Tandir Somsa", category: "somsa", price: 10000, desc: "Mol go'shti va dumba yog'i bilan", emoji: "🥟" },
+            { id: 2, name: "Kartoshkali Somsa", category: "somsa", price: 6000, desc: "Ziravorli yumshoq kartoshka", emoji: "🥟" },
+            { id: 3, name: "Ko'kli Somsa", category: "somsa", price: 6000, desc: "Yangi uzilgan ko'katlardan", emoji: "🥬" },
+            { id: 4, name: "Tovuq va Pishloqli Somsa", category: "somsa", price: 9000, desc: "Cho'ziluvchan pishloq bilan", emoji: "🧀" },
+            { id: 5, name: "Issiq Obi Non", category: "non", price: 5000, desc: "Qarsildoq tandir obi noni", emoji: "🫓" },
+            { id: 6, name: "Qo'qon Patir", category: "non", price: 12000, desc: "Sariyog'li yumshoq patir", emoji: "🥯" },
+            { id: 7, name: "Jizzali Non", category: "non", price: 14000, desc: "Qo'y jizzasi solingan issiq non", emoji: "🥖" }
+        ];
+
+        // ================= HOLAT (STATE) =================
+        let cart = {};
+        let currentCategory = 'all';
+        let locationType = 'live';
+        let gpsLink = '';
+        let paymentType = 'cash';
+
+        // Mahsulotlarni chizish
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+
+            const filtered = currentCategory === 'all' 
+                ? products 
+                : products.filter(p => p.category === currentCategory);
+[27.11.2026 14:50] 🥷: filtered.forEach(p => {
+                const qty = cart[p.id]  0;
+                grid.innerHTML += `
+                    <div class="bg-white p-4 rounded-2xl card-shadow flex justify-between items-center border border-amber-100">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-14 h-14 bg-amber-100 rounded-xl flex items-center justify-center text-3xl">
+                                ${p.emoji}
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">${p.name}</h3>
+                                <p class="text-xs text-gray-500">${p.desc}</p>
+                                <p class="text-amber-700 font-bold text-sm mt-1">${p.price.toLocaleString()} so'm</p>
+                            </div>
+                        </div>
+                        <div>
+                            ${qty === 0 ? `
+                                <button onclick="changeQty(${p.id}, 1)" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-sm font-bold transition">
+                                    + Qo'shish
+                                </button>
+                            ` : `
+                                <div class="flex items-center space-x-2 bg-amber-100 rounded-xl p-1">
+                                    <button onclick="changeQty(${p.id}, -1)" class="w-7 h-7 bg-white rounded-lg font-bold text-amber-800 shadow">-</button>
+                                    <span class="font-bold text-sm w-5 text-center">${qty}</span>
+                                    <button onclick="changeQty(${p.id}, 1)" class="w-7 h-7 bg-amber-600 text-white rounded-lg font-bold shadow">+</button>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Kategoriya filtri
+        function filterCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.className = "cat-btn flex-1 py-2 rounded-xl font-semibold text-sm bg-white text-amber-900 border border-amber-200";
+            });
+            document.getElementById('btn-' + cat).className = "cat-btn flex-1 py-2 rounded-xl font-semibold text-sm bg-amber-600 text-white shadow";
+            renderProducts();
+        }
+
+        // Savat miqdorini o'zgartirish
+        function changeQty(id, delta) {
+            cart[id] = (cart[id]  0) + delta;
+            if (cart[id] <= 0) delete cart[id];
+            renderProducts();
+            updateTotals();
+        }
+
+        // Umumiy hisob-kitob
+        function updateTotals() {
+            let count = 0;
+            let subtotal = 0;
+
+            for (let id in cart) {
+                const product = products.find(p => p.id == id);
+                count += cart[id];
+                subtotal += product.price * cart[id];
+            }
+
+            document.getElementById('header-total').innerText = subtotal.toLocaleString() + " so'm";
+            const badge = document.getElementById('cart-badge');
+            const bottomBar = document.getElementById('bottom-bar');
+
+            if (count > 0) {
+                badge.innerText = count;
+                badge.classList.remove('hidden');
+                bottomBar.classList.remove('hidden');
+                document.getElementById('bottom-count').innerText = count + " ta mahsulot";
+                document.getElementById('bottom-price').innerText = subtotal.toLocaleString() + " so'm →";
+            } else {
+                badge.classList.add('hidden');
+                bottomBar.classList.add('hidden');
+            }
+        }
+[27.11.2026 14:50] 🥷: // Modalni ochish
+        function openCart() {
+            if (Object.keys(cart).length === 0) {
+                alert("Avval somsa yoki non tanlang!");
+                return;
+            }
+            const itemsDiv = document.getElementById('cart-items');
+            itemsDiv.innerHTML = '';
+            let subtotal = 0;
+
+            for (let id in cart) {
+                const p = products.find(item => item.id == id);
+                const itemSum = p.price * cart[id];
+                subtotal += itemSum;
+                itemsDiv.innerHTML += `
+                    <div class="flex justify-between items-center text-sm bg-gray-50 p-2 rounded-lg">
+                        <span><b>${p.name}</b> x ${cart[id]}</span>
+                        <span class="font-semibold">${itemSum.toLocaleString()} so'm</span>
+                    </div>
+                `;
+            }
+
+            if (DELIVERY_PRICE > 0) {
+                itemsDiv.innerHTML += `
+                    <div class="flex justify-between items-center text-xs text-gray-500 px-2 pt-1">
+                        <span>Dastavka xizmati:</span>
+                        <span>${DELIVERY_PRICE.toLocaleString()} so'm</span>
+                    </div>
+                `;
+            }
+
+            const finalTotal = subtotal + DELIVERY_PRICE;
+            document.getElementById('modal-total').innerText = finalTotal.toLocaleString() + " so'm";
+            document.getElementById('checkout-modal').classList.remove('hidden');
+        }
+
+        function closeCart() {
+            document.getElementById('checkout-modal').classList.add('hidden');
+        }
+
+        // Lokatsiya turini tanlash
+        function setLocationType(type) {
+            locationType = type;
+            if (type === 'live') {
+                document.getElementById('loc-live-btn').className = "py-2 px-3 rounded-xl text-xs font-bold border-2 border-amber-600 bg-amber-50 text-amber-800 flex items-center justify-center gap-1";
+                document.getElementById('loc-manual-btn').className = "py-2 px-3 rounded-xl text-xs font-bold border border-gray-300 bg-white text-gray-600 flex items-center justify-center gap-1";
+                document.getElementById('live-loc-box').classList.remove('hidden');
+                document.getElementById('manual-loc-box').classList.add('hidden');
+            } else {
+                document.getElementById('loc-manual-btn').className = "py-2 px-3 rounded-xl text-xs font-bold border-2 border-amber-600 bg-amber-50 text-amber-800 flex items-center justify-center gap-1";
+                document.getElementById('loc-live-btn').className = "py-2 px-3 rounded-xl text-xs font-bold border border-gray-300 bg-white text-gray-600 flex items-center justify-center gap-1";
+                document.getElementById('manual-loc-box').classList.remove('hidden');
+                document.getElementById('live-loc-box').classList.add('hidden');
+            }
+        }
+
+        // GPS orqali jonli lokatsiya olish
+        function getLiveLocation() {
+            const status = document.getElementById('gps-status');
+            if (!navigator.geolocation) {
+                status.innerText = "Brauzeringiz GPS ni qo'llab-quvvatlamaydi.";
+                return;
+            }
+            status.innerText = "Aniqlanmoqda, iltimos ruxsat bering...";
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    gpsLink = `https://maps.google.com/?q=${lat},${lng}`;
+                    status.innerHTML = <span class="text-green-700 font-bold">✅ Lokatsiya olindi!</span>;
+                },
+                () => {
+                    status.innerHTML = <span class="text-red-600">❌ GPS yoqilmagan yoki ruxsat berilmadi. Oddiy manzilni tanlang.</span>;
+                },
+                { enableHighAccuracy: true }
+            );
+        }
+[27.11.2026 14:50] 🥷: // To'lov turini tanlash
+        function setPayment(type) {
+            paymentType = type;
+            if (type === 'cash') {
+                document.getElementById('pay-cash-btn').className = "py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-green-600 bg-green-50 text-green-800 flex items-center justify-center gap-1";
+                document.getElementById('pay-card-btn').className = "py-2.5 px-3 rounded-xl text-xs font-bold border border-gray-300 bg-white text-gray-600 flex items-center justify-center gap-1";
+                document.getElementById('card-info-box').classList.add('hidden');
+            } else {
+                document.getElementById('pay-card-btn').className = "py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-green-600 bg-green-50 text-green-800 flex items-center justify-center gap-1";
+                document.getElementById('pay-cash-btn').className = "py-2.5 px-3 rounded-xl text-xs font-bold border border-gray-300 bg-white text-gray-600 flex items-center justify-center gap-1";
+                document.getElementById('card-info-box').classList.remove('hidden');
+            }
+        }
+
+        function copyCard() {
+            const cardNum = document.getElementById('card-number').innerText;
+            navigator.clipboard.writeText(cardNum.replace(/\s/g, ''));
+            alert("Karta raqami nusxalandi!");
+        }
+
+        // Buyurtmani Telegramga yuborish
+        function submitOrder() {
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const manualAddr = document.getElementById('manual-address').value.trim();
+
+            if (!name || !phone) {
+                alert("Iltimos, ismingiz va telefon raqamingizni kiriting!");
+                return;
+            }
+
+            let locationText = "";
+            if (locationType === 'live') {
+                if (!gpsLink) {
+                    alert("Avval 'Mening joylashuvimni aniqlash' tugmasini bosing yoki 'Oddiy manzil'ni tanlang!");
+                    return;
+                }
+                locationText = 📍 Jonli GPS lokatsiya: ${gpsLink};
+            } else {
+                if (!manualAddr) {
+                    alert("Iltimos, manzilni yozing!");
+                    return;
+                }
+                locationText = 🏠 Manzil: ${manualAddr};
+            }
+
+            let orderList = "";
+            let subtotal = 0;
+            for (let id in cart) {
+                const p = products.find(item => item.id == id);
+                const sum = p.price * cart[id];
+                subtotal += sum;
+                orderList += • ${p.name} — ${cart[id]} ta (${sum.toLocaleString()} so'm)\n;
+            }
+
+            const total = subtotal + DELIVERY_PRICE;
+            const payLabel = paymentType === 'cash' ? "💵 Naqd pul" : "💳 Karta orqali (Chek yuboriladi)";
+
+            const message = 🆕 YANGI BUYURTMA (Somsa & Non)\n\n +
+                            👤 Mijoz: ${name}\n +
+                            📞 Tel: ${phone}\n +
+                            ${locationText}\n +
+                            💰 To'lov: ${payLabel}\n\n +
+                            🛒 Buyurtma:\n${orderList} +
+                            🚚 Dastavka: ${DELIVERY_PRICE.toLocaleString()} so'm\n +
+                            💵 JAMI: ${total.toLocaleString()} so'm;
+
+            const tgUrl = `https://t.me/${ADMIN_TELEGRAM}?text=${encodeURIComponent(message)}`;
+            window.open(tgUrl, '_blank');
+        }
+
+        // Boshlang'ich yuklash
+        renderProducts();
+    </script>
+</body>
+</html>
